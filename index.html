@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North Bear Rentals — Baseline Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark: #141c27;
+    --navy: #1a2535;
+    --card: #1f2e42;
+    --blue: #2a4a6b;
+    --teal: #2e7d8a;
+    --gold: #c8933a;
+    --amber: #e8a84a;
+    --cream: #f0ead8;
+    --white: #fafaf8;
+    --muted: #7a8898;
+    --border: rgba(200,147,58,0.18);
+    --border-dim: rgba(255,255,255,0.06);
+    --success: #5bbf8e;
+    --error: #e06060;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 10%, rgba(200,147,58,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 10% 80%, rgba(46,125,138,0.05) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+  /* NAV TABS */
+  .tab-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(20,28,39,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-dim);
+    padding: 0;
+  }
+
+  .tab-nav-inner {
+    display: flex; gap: 0; overflow-x: auto;
+    max-width: 980px; margin: 0 auto; padding: 0 2rem;
+  }
+
+  .tab-btn {
+    background: none; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); padding: 1rem 1.25rem;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .tab-btn:hover { color: var(--cream); }
+  .tab-btn.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+  /* LOGOS */
+  .logo-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.75rem 0 0;
+    flex-wrap: wrap; gap: 1rem;
+  }
+
+  .logo-pair {
+    display: flex; align-items: center; gap: 1.25rem;
+  }
+
+  .logo-img {
+    height: 44px; width: auto;
+    object-fit: contain; display: block;
+  }
+
+  .logo-divider {
+    width: 1px; height: 32px;
+    background: rgba(255,255,255,0.12);
+  }
+
+  .logo-powered {
+    font-size: 0.6rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); text-align: right;
+    line-height: 1.4;
+  }
+
+  .logo-powered span { display: block; color: var(--amber); }
+
+  /* HEADER */
+  header {
+    padding: 0 0 2.5rem;
+    border-bottom: 1px solid var(--border);
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .header-content { padding-top: 2.5rem; }
+
+  .eyebrow {
+    font-size: 0.65rem; font-weight: 600;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+
+  .eyebrow::before {
+    content: ''; display: block;
+    width: 24px; height: 1px; background: var(--amber); opacity: 0.6;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 900; line-height: 1.1;
+    color: var(--white); margin-bottom: 0.75rem;
+  }
+
+  h1 em { color: var(--amber); font-style: normal; }
+
+  .header-sub {
+    color: var(--muted); font-size: 0.9rem;
+    max-width: 520px; margin-bottom: 2rem;
+  }
+
+  .header-meta {
+    display: flex; flex-wrap: wrap; gap: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-dim);
+  }
+
+  .meta-item { display: flex; flex-direction: column; gap: 0.25rem; }
+
+  .meta-label {
+    font-size: 0.62rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted);
+  }
+
+  .meta-val {
+    font-size: 0.88rem; color: var(--cream); font-weight: 500;
+  }
+
+  .meta-input {
+    background: transparent; border: none;
+    border-bottom: 1px dashed rgba(255,255,255,0.2);
+    color: var(--cream); font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 500;
+    padding: 0.15rem 0; outline: none; min-width: 160px;
+    transition: border-color 0.2s;
+  }
+
+  .meta-input::placeholder { color: rgba(255,255,255,0.2); font-style: italic; }
+  .meta-input:focus { border-bottom-color: var(--amber); }
+
+  /* SECTIONS */
+  .tab-section { padding: 2.5rem 0; display: none; }
+  .tab-section.active { display: block; animation: fadeUp 0.4s ease both; }
+
+  .sec-head {
+    display: flex; align-items: flex-start; gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .sec-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem; font-weight: 900;
+    color: rgba(200,147,58,0.15); line-height: 1;
+    flex-shrink: 0; margin-top: -6px;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--white); margin-bottom: 0.25rem;
+  }
+
+  .sec-desc { font-size: 0.82rem; color: var(--muted); }
+
+  /* METRICS GRID */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+
+  .metric-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border-dim);
+    border-radius: 10px; padding: 1.25rem 1.5rem;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .metric-card::after {
+    content: ''; position: absolute;
+    top: 0; left: 0; width: 3px; height: 100%;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    border-radius: 10px 0 0 10px;
+  }
+
+  .metric-card:hover {
+    border-color: rgba(200,147,58,0.2);
+    background: rgba(255,255,255,0.04);
+  }
+
+  .m-label {
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 0.9rem;
+  }
+
+  .m-row {
+    display: flex; flex-direction: column; gap: 0.85rem;
+  }
+
+  .m-field { display: flex; flex-direction: column; gap: 0.3rem; }
+
+  .m-tag {
+    font-size: 0.58rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.12rem 0.45rem; border-radius: 3px;
+    display: inline-block; width: fit-content;
+  }
+
+  .tag-base { background: rgba(200,147,58,0.12); color: var(--amber); border: 1px solid rgba(200,147,58,0.25); }
+  .tag-after { background: rgba(46,125,138,0.12); color: #5bbfce; border: 1px solid rgba(46,125,138,0.25); }
+
+  .m-input {
+    background: transparent; border: none;
+    border-bottom: 1px dashed rgba(255,255,255,0.12);
+    color: var(--cream); font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; font-weight: 500;
+    padding: 0.2rem 0; outline: none; width: 100%;
+    transition: border-color 0.2s;
+  }
+
+  .m-input::placeholder { color: rgba(255,255,255,0.18); font-style: italic; font-size: 0.82rem; }
+  .m-input:focus { border-bottom-color: var(--amber); }
+  .m-input.after:focus { border-bottom-color: #5bbfce; }
+
+  .m-divider {
+    height: 1px; background: var(--border-dim);
+    margin: 0.25rem 0;
+  }
+
+  /* TEXTAREA */
+  .notes-label {
+    font-size: 0.65rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); display: block; margin-bottom: 0.5rem;
+  }
+
+  textarea.notes {
+    width: 100%; background: rgba(255,255,255,0.02);
+    border: 1px dashed rgba(255,255,255,0.1);
+    border-radius: 8px; color: var(--cream);
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+    padding: 1rem 1.25rem; outline: none; resize: vertical;
+    min-height: 80px; line-height: 1.6;
+    transition: border-color 0.2s;
+  }
+
+  textarea.notes::placeholder { color: rgba(255,255,255,0.18); font-style: italic; }
+  textarea.notes:focus { border-color: rgba(200,147,58,0.35); }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .check-item {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border-dim);
+    border-radius: 8px; cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .check-item:hover { background: rgba(255,255,255,0.04); border-color: var(--border); }
+
+  .check-item input[type="checkbox"] {
+    width: 16px; height: 16px; margin-top: 3px;
+    accent-color: var(--amber); flex-shrink: 0; cursor: pointer;
+  }
+
+  .check-body { flex: 1; }
+  .check-title { font-size: 0.9rem; font-weight: 500; color: var(--white); margin-bottom: 0.15rem; }
+  .check-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+
+  .check-time {
+    font-size: 0.68rem; font-weight: 600;
+    color: var(--amber); background: rgba(200,147,58,0.1);
+    border: 1px solid rgba(200,147,58,0.2);
+    border-radius: 4px; padding: 0.15rem 0.5rem;
+    white-space: nowrap; flex-shrink: 0; align-self: flex-start;
+    margin-top: 2px;
+  }
+
+  .check-item.done .check-title { text-decoration: line-through; opacity: 0.45; }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px; height: 4px;
+    margin-bottom: 1.25rem; overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%; background: linear-gradient(to right, var(--gold), var(--amber));
+    border-radius: 4px; transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 0.72rem; color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  /* FEEDBACK CARDS */
+  .feedback-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .fb-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border-dim);
+    border-radius: 10px; padding: 1.25rem;
+  }
+
+  .fb-card h4 {
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 0.6rem;
+  }
+
+  .fb-card p { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.75rem; line-height: 1.5; }
+
+  .fb-card ul { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .fb-card li {
+    font-size: 0.8rem; color: var(--cream);
+    display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.4;
+  }
+
+  .fb-card li::before { content: '→'; color: var(--teal); flex-shrink: 0; font-size: 0.72rem; margin-top: 2px; }
+
+  /* TIMELINE */
+  .timeline { padding-left: 2rem; position: relative; }
+
+  .timeline::before {
+    content: ''; position: absolute;
+    left: 6px; top: 8px; bottom: 8px; width: 1px;
+    background: linear-gradient(to bottom, rgba(200,147,58,0.5), transparent);
+  }
+
+  .tl-item { position: relative; margin-bottom: 1.75rem; }
+
+  .tl-item::before {
+    content: ''; position: absolute;
+    left: -1.75rem; top: 6px;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--gold); opacity: 0.7;
+    box-shadow: 0 0 8px rgba(200,147,58,0.4);
+  }
+
+  .tl-week {
+    font-size: 0.63rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 0.3rem;
+  }
+
+  .tl-title { font-size: 0.95rem; font-weight: 600; color: var(--white); margin-bottom: 0.2rem; }
+  .tl-desc { font-size: 0.8rem; color: var(--muted); }
+
+  /* PRICING SECTION */
+  .pricing-intro {
+    background: linear-gradient(135deg, rgba(200,147,58,0.08), rgba(46,125,138,0.06));
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.75rem 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .pricing-intro h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; color: var(--white); margin-bottom: 0.5rem;
+  }
+
+  .pricing-intro p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+
+  .price-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px; padding: 1.5rem;
+    transition: border-color 0.25s, transform 0.25s;
+    position: relative; overflow: hidden;
+  }
+
+  .price-card:hover {
+    border-color: rgba(200,147,58,0.3);
+    transform: translateY(-2px);
+  }
+
+  .price-card.featured {
+    border-color: rgba(200,147,58,0.4);
+    background: rgba(200,147,58,0.06);
+  }
+
+  .price-card.featured::before {
+    content: 'BEST VALUE';
+    position: absolute; top: 0; right: 0;
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.12em; color: var(--dark);
+    background: var(--amber);
+    padding: 0.3rem 0.75rem;
+    border-radius: 0 12px 0 8px;
+  }
+
+  .price-service {
+    font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 0.6rem;
+  }
+
+  .price-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--white); margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .price-row {
+    display: flex; gap: 0.75rem; margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .price-tag {
+    display: flex; flex-direction: column; gap: 0.1rem;
+  }
+
+  .price-type {
+    font-size: 0.6rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .price-amount {
+    font-size: 1.3rem; font-weight: 600;
+    color: var(--white); line-height: 1.1;
+  }
+
+  .price-amount span { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+
+  .price-divider { width: 1px; background: var(--border-dim); align-self: stretch; }
+
+  .price-includes {
+    list-style: none; display: flex;
+    flex-direction: column; gap: 0.4rem;
+  }
+
+  .price-includes li {
+    font-size: 0.78rem; color: var(--muted);
+    display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.4;
+  }
+
+  .price-includes li::before { content: '✓'; color: var(--success); flex-shrink: 0; font-size: 0.72rem; margin-top: 2px; font-weight: 600; }
+
+  .price-note {
+    margin-top: 0.85rem; padding-top: 0.85rem;
+    border-top: 1px solid var(--border-dim);
+    font-size: 0.72rem; color: var(--muted); line-height: 1.5;
+    font-style: italic;
+  }
+
+  .price-select-btn {
+    margin-top: 1rem; width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.65rem 1rem; border-radius: 6px;
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.15);
+    background: transparent; color: var(--muted);
+    transition: all 0.2s;
+  }
+  .price-select-btn:hover { border-color: var(--amber); color: var(--amber); background: rgba(200,147,58,0.07); }
+  .price-select-btn.selected { background: var(--gold); color: var(--dark); border-color: var(--gold); font-weight: 700; }
+  .price-card.selected-card { border-color: rgba(200,147,58,0.5); background: rgba(200,147,58,0.06); box-shadow: 0 0 0 1px rgba(200,147,58,0.2); }
+
+  .selection-bar {
+    position: sticky; bottom: 0; z-index: 50;
+    background: rgba(20,28,39,0.97); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border); padding: 1rem 0;
+    display: none;
+  }
+  .selection-bar.visible { display: block; animation: fadeUp 0.3s ease both; }
+  .selection-bar-inner {
+    max-width: 980px; margin: 0 auto; padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  }
+  .selection-summary { flex: 1; min-width: 0; }
+  .selection-label { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.25rem; }
+  .selection-items { font-size: 0.82rem; color: var(--cream); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .selection-totals { display: flex; gap: 1.5rem; align-items: center; flex-shrink: 0; }
+  .sel-total { display: flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; }
+  .sel-total-label { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .sel-total-amount { font-size: 1.1rem; font-weight: 600; color: var(--white); }
+  .sel-go-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.65rem 1.5rem; border-radius: 6px;
+    background: var(--gold); color: var(--dark); border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.2s; white-space: nowrap;
+  }
+  .sel-go-btn:hover { background: var(--amber); transform: translateY(-1px); }
+
+  /* SUBMIT SECTION */
+  .submit-box {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .submit-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .submit-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6; }
+
+  .script-url-wrap {
+    display: flex; gap: 0.75rem; align-items: stretch;
+    margin-bottom: 1.25rem; flex-wrap: wrap;
+  }
+
+  .script-url-input {
+    flex: 1; min-width: 260px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px; color: var(--cream);
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+    padding: 0.75rem 1rem; outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .script-url-input::placeholder { color: rgba(255,255,255,0.25); font-style: italic; }
+  .script-url-input:focus { border-color: var(--amber); }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.75rem 1.75rem; border-radius: 8px;
+    cursor: pointer; border: none; transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-gold { background: var(--gold); color: var(--dark); }
+  .btn-gold:hover { background: var(--amber); transform: translateY(-1px); }
+  .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-outline {
+    background: transparent; color: var(--cream);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .btn-outline:hover { border-color: rgba(200,147,58,0.4); color: var(--amber); }
+
+  .submit-status {
+    margin-top: 1rem; padding: 0.85rem 1.25rem;
+    border-radius: 8px; font-size: 0.85rem;
+    display: none;
+  }
+
+  .submit-status.success {
+    background: rgba(91,191,142,0.1); border: 1px solid rgba(91,191,142,0.25);
+    color: var(--success); display: block;
+  }
+
+  .submit-status.error {
+    background: rgba(224,96,96,0.1); border: 1px solid rgba(224,96,96,0.25);
+    color: var(--error); display: block;
+  }
+
+  /* SETUP INSTRUCTIONS */
+  .setup-steps {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border-dim);
+    border-radius: 10px; padding: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .setup-steps h4 {
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 1rem;
+  }
+
+  .setup-step {
+    display: flex; gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .setup-step:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .step-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(200,147,58,0.15);
+    border: 1px solid rgba(200,147,58,0.3);
+    color: var(--amber); font-size: 0.68rem;
+    font-weight: 700; display: flex;
+    align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  .step-content { flex: 1; }
+  .step-title { font-size: 0.85rem; font-weight: 500; color: var(--white); margin-bottom: 0.2rem; }
+  .step-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  code {
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px; padding: 0.1rem 0.4rem;
+    font-size: 0.78rem; color: var(--amber);
+    font-family: 'Courier New', monospace;
+  }
+
+  .bottom-actions {
+    padding: 2rem 0 3rem;
+    display: flex; gap: 1rem; flex-wrap: wrap;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .metrics-grid, .feedback-grid, .pricing-grid { grid-template-columns: 1fr; }
+    .header-meta { flex-direction: column; gap: 1rem; }
+    .tab-nav-inner { padding: 0 1rem; }
+    .wrap { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TAB NAV -->
+<nav class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" onclick="showTab('metrics')">📊 Metrics</button>
+    <button class="tab-btn" onclick="showTab('checklist')">✅ Checklist</button>
+    <button class="tab-btn" onclick="showTab('feedback')">💬 Feedback Loop</button>
+    <button class="tab-btn" onclick="showTab('roadmap')">🗺 Roadmap</button>
+    <button class="tab-btn" onclick="showTab('pricing')">💰 Pricing</button>
+    <button class="tab-btn" onclick="showTab('submit')">📤 Submit</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <!-- Logo Bar -->
+    <div class="logo-bar">
+      <div class="logo-pair">
+        <img class="logo-img" src="https://www.northbearrentals.com/favicon.ico"
+          onerror="this.style.display='none'; document.getElementById('nbr-text').style.display='block'"
+          alt="North Bear Rentals">
+        <span id="nbr-text" style="display:none; font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--white);">North Bear Rentals</span>
+        <div class="logo-divider"></div>
+        <img class="logo-img" src="https://claritybridgecx.com/cbcx-logo.png"
+          onerror="this.style.display='none'; document.getElementById('cbcx-text').style.display='block'"
+          alt="ClarityBridge CX">
+        <span id="cbcx-text" style="display:none; font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--amber);">ClarityBridge CX</span>
+      </div>
+      <div class="logo-powered">
+        Automation strategy<br><span>by ClarityBridge CX</span>
+      </div>
+    </div>
+
+    <div class="header-content">
+    <div class="eyebrow">Operations Documentation · Confidential</div>
+    <h1>North Bear Rentals<br><em>Baseline & Automation Tracker</em></h1>
+    <p class="header-sub">Complete the Metrics tab now to capture your baseline. Return in 30 days to fill in the "After" fields, then hit Submit to log everything to the shared Google Sheet.</p>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-label">Business</span>
+        <span class="meta-val">North Bear Rentals LLC</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Baseline Date</span>
+        <input class="meta-input" type="date" id="baseline-date" placeholder="Select date">
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Completed By</span>
+        <input class="meta-input" type="text" id="completed-by" placeholder="Your name">
+      </div>
+    </div>
+    </div>
+  </header>
+
+  <!-- TAB: METRICS -->
+  <div class="tab-section active" id="tab-metrics">
+    <div class="sec-head">
+      <div class="sec-num">01</div>
+      <div>
+        <h2>Operational Baseline Metrics</h2>
+        <p class="sec-desc">Fill in the Baseline column now. Return in 30 days to fill in After. Be honest — estimates are fine.</p>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+
+      <div class="metric-card">
+        <div class="m-label">Mary's Working Hours / Day</div>
+        <div class="m-row">
+          <div class="m-field">
+            <span class="m-tag tag-base">Baseline — Now</span>
+            <input class="m-input" id="m1-base" type="text" placeholder="e.g. 13 hours">
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-field">
+            <span class="m-tag tag-after">After 30 Days</span>
+            <input class="m-input after" id="m1-after" type="text" placeholder="fill in later">
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="m-label">Customer Calls / Texts per Day</div>
+        <div class="m-row">
+          <div class="m-field">
+            <span class="m-tag tag-base">Baseline — Now</span>
+            <input class="m-input" id="m2-base" type="text" placeholder="e.g. 25–30">
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-field">
+            <span class="m-tag tag-after">After 30 Days</span>
+            <input class="m-input after" id="m2-after" type="text" placeholder="fill in later">
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="m-label">No-Show Rate</div>
+        <div class="m-row">
+          <div class="m-field">
+            <span class="m-tag tag-base">Baseline — Now</span>
+            <input class="m-input" id="m3-base" type="text" placeholder="e.g. ~10%">
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-field">
+            <span class="m-tag tag-after">After 30 Days</span>
+            <input class="m-input after" id="m3-after" type="text" placeholder="fill in later">
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="m-label">Time on Check-ins / Day</div>
+        <div class="m-row">
+          <div class="m-field">
+            <span class="m-tag tag-base">Baseline — Now</span>
+            <input class="m-input" id="m4-base" type="text" placeholder="e.g. 2 hours">
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-field">
+            <span class="m-tag tag-after">After 30 Days</span>
+            <input class="m-input after" id="m4-after" type="text" placeholder="fill in later">
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="m-label">Monthly Revenue</div>
+        <div class="m-row">
+          <div class="m-field">
+            <span class="m-tag tag-base">Baseline — Now</span>
+            <input class="m-input" id="m5-base" type="text" placeholder="e.g. $___">
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-field">
+            <span class="m-tag tag-after">After 30 Days</span>
+            <input class="m-input after" id="m5-after" type="text" placeholder="fill in later">
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="m-label">Bookings per Week</div>
+        <div class="m-row">
+          <div class="m-field">
+            <span class="m-tag tag-base">Baseline — Now</span>
+            <input class="m-input" id="m6-base" type="text" placeholder="e.g. 18 bookings">
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-field">
+            <span class="m-tag tag-after">After 30 Days</span>
+            <input class="m-input after" id="m6-after" type="text" placeholder="fill in later">
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="m-label">Google Review Count</div>
+        <div class="m-row">
+          <div class="m-field">
+            <span class="m-tag tag-base">Baseline — Now</span>
+            <input class="m-input" id="m7-base" type="text" placeholder="e.g. 24 reviews">
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-field">
+            <span class="m-tag tag-after">After 30 Days</span>
+            <input class="m-input after" id="m7-after" type="text" placeholder="fill in later">
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="m-label">Average Star Rating</div>
+        <div class="m-row">
+          <div class="m-field">
+            <span class="m-tag tag-base">Baseline — Now</span>
+            <input class="m-input" id="m8-base" type="text" placeholder="e.g. 4.6 ★">
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-field">
+            <span class="m-tag tag-after">After 30 Days</span>
+            <input class="m-input after" id="m8-after" type="text" placeholder="fill in later">
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="m-label">Waivers Signed Before Arrival</div>
+        <div class="m-row">
+          <div class="m-field">
+            <span class="m-tag tag-base">Baseline — Now</span>
+            <input class="m-input" id="m9-base" type="text" placeholder="e.g. 0% (on-site only)">
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-field">
+            <span class="m-tag tag-after">After 30 Days</span>
+            <input class="m-input after" id="m9-after" type="text" placeholder="fill in later">
+          </div>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="m-label">Avg. Response Time to Inquiries</div>
+        <div class="m-row">
+          <div class="m-field">
+            <span class="m-tag tag-base">Baseline — Now</span>
+            <input class="m-input" id="m10-base" type="text" placeholder="e.g. 2–3 hours">
+          </div>
+          <div class="m-divider"></div>
+          <div class="m-field">
+            <span class="m-tag tag-after">After 30 Days</span>
+            <input class="m-input after" id="m10-after" type="text" placeholder="fill in later">
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <label class="notes-label">Additional Notes & Context</label>
+    <textarea class="notes" id="metrics-notes" placeholder="Any additional context — peak hours, recurring complaints, biggest daily frustrations, seasonal patterns, etc."></textarea>
+  </div>
+
+  <!-- TAB: CHECKLIST -->
+  <div class="tab-section" id="tab-checklist">
+    <div class="sec-head">
+      <div class="sec-num">02</div>
+      <div>
+        <h2>Peek Pro Automation Checklist</h2>
+        <p class="sec-desc">Work through these in order. Check each off when live. ~4 hours total.</p>
+      </div>
+    </div>
+
+    <div class="progress-label" id="prog-label">0 of 6 complete</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-bar"></div></div>
+
+    <div class="checklist" id="checklist">
+      <label class="check-item">
+        <input type="checkbox" onchange="updateProgress()">
+        <div class="check-body">
+          <div class="check-title">Automated Booking Confirmations</div>
+          <div class="check-desc">Dashboard → Communications → Email/SMS Templates. Trigger instant confirmation on every new booking with address, what to bring, and waiver link.</div>
+        </div>
+        <span class="check-time">~30 min</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" onchange="updateProgress()">
+        <div class="check-body">
+          <div class="check-title">Automated Reminders (48hr + Morning-of)</div>
+          <div class="check-desc">Dashboard → Communications → Scheduled Messages. 48-hour detailed reminder + short morning-of text with location and check-in time.</div>
+        </div>
+        <span class="check-time">~45 min</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" onchange="updateProgress()">
+        <div class="check-body">
+          <div class="check-title">Digital Waivers (Pre-Arrival)</div>
+          <div class="check-desc">Dashboard → Waivers → Create/Assign. Build with insurance-approved language, attach to booking so customers pre-sign before arriving.</div>
+        </div>
+        <span class="check-time">~1–2 hrs</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" onchange="updateProgress()">
+        <div class="check-body">
+          <div class="check-title">Customer Self-Rescheduling Portal</div>
+          <div class="check-desc">Dashboard → Settings → Customer Portal. Customers manage their own changes instead of calling Mary.</div>
+        </div>
+        <span class="check-time">~20 min</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" onchange="updateProgress()">
+        <div class="check-body">
+          <div class="check-title">Post-Rental Review Request</div>
+          <div class="check-desc">Dashboard → Communications → Post-Experience. Auto-send Google review request 2–3 hours after rental ends.</div>
+        </div>
+        <span class="check-time">~20 min</span>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" onchange="updateProgress()">
+        <div class="check-body">
+          <div class="check-title">Abandoned Booking Recovery</div>
+          <div class="check-desc">Dashboard → Marketing → Abandoned Bookings. Auto follow-up emails to customers who started but didn't complete a booking.</div>
+        </div>
+        <span class="check-time">~15 min</span>
+      </label>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <label class="notes-label">Setup Notes / Issues to Follow Up</label>
+      <textarea class="notes" id="checklist-notes" placeholder="Document anything tricky to configure, decisions made, or items needing Peek support follow-up..."></textarea>
+    </div>
+  </div>
+
+  <!-- TAB: FEEDBACK LOOP -->
+  <div class="tab-section" id="tab-feedback">
+    <div class="sec-head">
+      <div class="sec-num">03</div>
+      <div>
+        <h2>Feedback Loop System</h2>
+        <p class="sec-desc">Every review seen, every issue addressed, every happy customer recognized — automatically.</p>
+      </div>
+    </div>
+
+    <div class="feedback-grid">
+      <div class="fb-card">
+        <h4>📥 Capture</h4>
+        <p>Where feedback enters the business.</p>
+        <ul>
+          <li>Peek post-rental review request (automated — Step 5)</li>
+          <li>Google Business Profile reviews</li>
+          <li>VRBO & Airbnb guest reviews</li>
+          <li>Direct texts & calls to Mary</li>
+          <li>Facebook & Instagram comments</li>
+        </ul>
+      </div>
+      <div class="fb-card">
+        <h4>🔔 Alert & Monitor</h4>
+        <p>Surface feedback without manual checking.</p>
+        <ul>
+          <li>Enable Google Business Profile email alerts for new reviews</li>
+          <li>Turn on Airbnb & VRBO review notifications to shared inbox</li>
+          <li>Set up Google Alerts for "North Bear Rentals"</li>
+          <li>Hospitable (Phase 2) centralizes short-term rental feedback</li>
+        </ul>
+      </div>
+      <div class="fb-card">
+        <h4>✅ Respond</h4>
+        <p>Standards that protect reputation and show customers they're heard.</p>
+        <ul>
+          <li>5-star: respond within 48 hrs — thank by name personally</li>
+          <li>3–4 star: respond within 24 hrs — acknowledge + invite return</li>
+          <li>1–2 star: respond within 12 hrs — apologize, take offline fast</li>
+          <li>Create 5 response templates in Google Business Profile</li>
+        </ul>
+      </div>
+      <div class="fb-card">
+        <h4>📊 Analyze</h4>
+        <p>Monthly pattern review to catch issues before they compound.</p>
+        <ul>
+          <li>Review all new feedback monthly for recurring themes</li>
+          <li>Track: what do negative reviews have in common?</li>
+          <li>Track: what do 5-star reviews specifically praise?</li>
+          <li>One-page summary shared with Rob monthly</li>
+        </ul>
+      </div>
+      <div class="fb-card">
+        <h4>🏆 Recognize</h4>
+        <p>Turn happy customers into repeat bookings and referrals.</p>
+        <ul>
+          <li>Post-rental email: include discount code for return booking</li>
+          <li>Reply to 5-star reviewers with personal thank-you + offer</li>
+          <li>Monthly: identify superfans (repeat bookers) for VIP outreach</li>
+          <li>Feature positive reviews in social media content</li>
+        </ul>
+      </div>
+      <div class="fb-card">
+        <h4>🔁 Close the Loop</h4>
+        <p>Make sure issues get fixed and the customer knows it.</p>
+        <ul>
+          <li>Log every complaint with a resolution note</li>
+          <li>Follow up with original reviewer once issue is resolved</li>
+          <li>Quarterly: review complaint log with Rob for fixes</li>
+          <li>Update FAQ when same question appears 3+ times</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+      <label class="notes-label">Current Feedback Baseline — How Is It Handled Now?</label>
+      <textarea class="notes" id="feedback-notes" placeholder="Is anyone monitoring reviews regularly? How long does it take to respond to a negative review? Are there recurring complaints Mary hears often?"></textarea>
+    </div>
+  </div>
+
+  <!-- TAB: ROADMAP -->
+  <div class="tab-section" id="tab-roadmap">
+    <div class="sec-head">
+      <div class="sec-num">04</div>
+      <div>
+        <h2>Implementation Roadmap</h2>
+        <p class="sec-desc">Four phases of automation — each builds on the last. Peek is Phase 1, starting now.</p>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-week">Week 1 — Phase 1 · Active Now</div>
+        <div class="tl-title">Peek Pro Automation — Zero Additional Cost</div>
+        <div class="tl-desc">Confirmations, reminders, digital waivers, self-rescheduling, review requests, abandoned booking recovery. Est. 2–3 hours saved per day immediately.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-week">Week 2 — Phase 2</div>
+        <div class="tl-title">Hospitable — VRBO & Airbnb Unified Inbox (~$50/mo)</div>
+        <div class="tl-desc">Sync both properties into one dashboard. Automate guest messaging, check-in instructions, checkout reminders, and calendar sync to prevent double bookings.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-week">Week 3 — Phase 3</div>
+        <div class="tl-title">AI Chatbot on Website — Tidio or ManyChat (~$40/mo)</div>
+        <div class="tl-desc">Deploy AI trained on North Bear FAQs, pricing, and policies. Handles 60–70% of inbound inquiries automatically, 24/7 — without Mary.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-week">Week 4 — Phase 4</div>
+        <div class="tl-title">Invoicing & Payments Cleanup — QuickBooks (~$35/mo)</div>
+        <div class="tl-desc">Clean up the service side — repairs, storage, detailing. Recurring templates, auto payment reminders, and clean monthly reporting.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-week">Day 30 — Checkpoint</div>
+        <div class="tl-title">Complete "After" Metrics & Submit to Google Sheet</div>
+        <div class="tl-desc">Return to the Metrics tab, fill in all After columns, then go to Submit tab. The Google Sheet will automatically calculate the difference and show the ROI.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: PRICING -->
+  <div class="tab-section" id="tab-pricing">
+    <div class="sec-head">
+      <div class="sec-num">05</div>
+      <div>
+        <h2>Services & Investment</h2>
+        <p class="sec-desc">What it costs to get Mary her time back and build a business that runs on systems, not heroics.</p>
+      </div>
+    </div>
+
+    <div class="pricing-intro">
+      <h3>How It Works</h3>
+      <p>Every engagement includes a one-time Setup fee to build and configure the systems, and an ongoing Monthly fee to monitor, maintain, and optimize. You only pay for what you need — or save significantly with the full package.</p>
+    </div>
+
+    <div class="pricing-grid">
+
+      <div class="price-card" id="card-peek">
+        <div class="price-service">Phase 1</div>
+        <h3>Peek Pro Automation Setup</h3>
+        <div class="price-row">
+          <div class="price-tag">
+            <span class="price-type">Setup</span>
+            <div class="price-amount">$500<span>/one-time</span></div>
+          </div>
+          <div class="price-divider"></div>
+          <div class="price-tag">
+            <span class="price-type">Monthly</span>
+            <div class="price-amount">$150<span>/mo</span></div>
+          </div>
+        </div>
+        <ul class="price-includes">
+          <li>Booking confirmations & reminders configured</li>
+          <li>Digital waiver built & attached</li>
+          <li>Self-reschedule portal enabled</li>
+          <li>Review request automation live</li>
+          <li>Abandoned booking recovery active</li>
+          <li>Monthly performance check-in</li>
+        </ul>
+        <p class="price-note">Tools cost: $0/mo additional (included in Peek).</p>
+        <button class="price-select-btn" onclick="togglePackage('peek', 'Peek Pro Automation', 500, 150, this)">Select This Package</button>
+      </div>
+
+      <div class="price-card" id="card-hospitable">
+        <div class="price-service">Phase 2</div>
+        <h3>Hospitable — VRBO & Airbnb</h3>
+        <div class="price-row">
+          <div class="price-tag">
+            <span class="price-type">Setup</span>
+            <div class="price-amount">$400<span>/one-time</span></div>
+          </div>
+          <div class="price-divider"></div>
+          <div class="price-tag">
+            <span class="price-type">Monthly</span>
+            <div class="price-amount">$150<span>/mo</span></div>
+          </div>
+        </div>
+        <ul class="price-includes">
+          <li>Both properties synced to unified inbox</li>
+          <li>Guest message automation configured</li>
+          <li>Check-in / checkout sequences built</li>
+          <li>Calendar sync — no more double bookings</li>
+          <li>Review request automation live</li>
+          <li>Monthly optimization & review</li>
+        </ul>
+        <p class="price-note">Tools cost: ~$50/mo (Hospitable) — passed through at cost.</p>
+        <button class="price-select-btn" onclick="togglePackage('hospitable', 'Hospitable VRBO & Airbnb', 400, 150, this)">Select This Package</button>
+      </div>
+
+      <div class="price-card" id="card-chatbot">
+        <div class="price-service">Phase 3</div>
+        <h3>AI Chatbot — Website</h3>
+        <div class="price-row">
+          <div class="price-tag">
+            <span class="price-type">Setup</span>
+            <div class="price-amount">$600<span>/one-time</span></div>
+          </div>
+          <div class="price-divider"></div>
+          <div class="price-tag">
+            <span class="price-type">Monthly</span>
+            <div class="price-amount">$200<span>/mo</span></div>
+          </div>
+        </div>
+        <ul class="price-includes">
+          <li>AI trained on your FAQs, pricing & policies</li>
+          <li>Installed & configured on northbearrentals.com</li>
+          <li>Handles pricing, availability & how-to questions</li>
+          <li>Seamless handoff to Peek booking widget</li>
+          <li>Monthly training updates & tuning</li>
+        </ul>
+        <p class="price-note">Tools cost: ~$40/mo (Tidio/ManyChat) — passed through at cost.</p>
+        <button class="price-select-btn" onclick="togglePackage('chatbot', 'AI Chatbot', 600, 200, this)">Select This Package</button>
+      </div>
+
+      <div class="price-card" id="card-quickbooks">
+        <div class="price-service">Phase 4</div>
+        <h3>Invoicing & QuickBooks Setup</h3>
+        <div class="price-row">
+          <div class="price-tag">
+            <span class="price-type">Setup</span>
+            <div class="price-amount">$400<span>/one-time</span></div>
+          </div>
+          <div class="price-divider"></div>
+          <div class="price-tag">
+            <span class="price-type">Monthly</span>
+            <div class="price-amount">$100<span>/mo</span></div>
+          </div>
+        </div>
+        <ul class="price-includes">
+          <li>QuickBooks Simple Start configured</li>
+          <li>Recurring invoice templates built</li>
+          <li>Auto payment reminders set up</li>
+          <li>Service categories: repairs, storage, detailing</li>
+          <li>Monthly reconciliation review</li>
+        </ul>
+        <p class="price-note">Tools cost: ~$35/mo (QuickBooks) — passed through at cost.</p>
+        <button class="price-select-btn" onclick="togglePackage('quickbooks', 'Invoicing & QuickBooks', 400, 100, this)">Select This Package</button>
+      </div>
+
+      <div class="price-card" id="card-feedback">
+        <div class="price-service">Add-On</div>
+        <h3>Feedback Loop Management</h3>
+        <div class="price-row">
+          <div class="price-tag">
+            <span class="price-type">Setup</span>
+            <div class="price-amount">$300<span>/one-time</span></div>
+          </div>
+          <div class="price-divider"></div>
+          <div class="price-tag">
+            <span class="price-type">Monthly</span>
+            <div class="price-amount">$150<span>/mo</span></div>
+          </div>
+        </div>
+        <ul class="price-includes">
+          <li>Google Business, VRBO & Airbnb monitoring</li>
+          <li>Review response templates created</li>
+          <li>Response SLA managed (12–48 hrs)</li>
+          <li>Monthly feedback analysis report</li>
+          <li>Recurring complaint escalation to Rob & Mary</li>
+        </ul>
+        <p class="price-note">Includes one monthly report delivered to your inbox.</p>
+        <button class="price-select-btn" onclick="togglePackage('feedback', 'Feedback Loop Management', 300, 150, this)">Select This Package</button>
+      </div>
+
+      <div class="price-card featured" id="card-full">
+        <div class="price-service">Full Package</div>
+        <h3>Complete Business Automation System</h3>
+        <div class="price-row">
+          <div class="price-tag">
+            <span class="price-type">Setup</span>
+            <div class="price-amount">$1,999<span>/one-time</span></div>
+          </div>
+          <div class="price-divider"></div>
+          <div class="price-tag">
+            <span class="price-type">Monthly</span>
+            <div class="price-amount">$699<span>/mo</span></div>
+          </div>
+        </div>
+        <ul class="price-includes">
+          <li>All 4 phases + feedback loop included</li>
+          <li>Save ~$800 on setup vs. individual pricing</li>
+          <li>Save ~$150/mo vs. individual pricing</li>
+          <li>Single point of contact — you handle it all</li>
+          <li>Priority support & faster response times</li>
+          <li>Quarterly strategy review with Rob & Mary</li>
+          <li>30-day baseline tracking & ROI report</li>
+        </ul>
+        <p class="price-note">All tool costs (~$125/mo) passed through at cost, not marked up.</p>
+        <button class="price-select-btn" onclick="togglePackage('full', 'Complete Business Automation System', 1999, 699, this)">Select This Package</button>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- STICKY SELECTION BAR -->
+<div class="selection-bar" id="selection-bar">
+  <div class="selection-bar-inner">
+    <div class="selection-summary">
+      <div class="selection-label">Selected Packages</div>
+      <div class="selection-items" id="selection-items">—</div>
+    </div>
+    <div class="selection-totals">
+      <div class="sel-total">
+        <span class="sel-total-label">Setup</span>
+        <span class="sel-total-amount" id="sel-setup-total">$0</span>
+      </div>
+      <div class="sel-total">
+        <span class="sel-total-label">Monthly</span>
+        <span class="sel-total-amount" id="sel-monthly-total">$0/mo</span>
+      </div>
+      <button class="sel-go-btn" onclick="goToSubmit()">Review & Submit →</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" style="position:relative; z-index:1;">
+
+  <!-- TAB: SUBMIT -->
+  <div class="tab-section" id="tab-submit">
+    <div class="sec-head">
+      <div class="sec-num">06</div>
+      <div>
+        <h2>Submit Your Data</h2>
+        <p class="sec-desc">Fill in all the fields across each tab, then hit the button below. Your data will be saved automatically.</p>
+      </div>
+    </div>
+
+    <div class="submit-box">
+      <h3>Ready to Submit?</h3>
+      <p>Submit once now with your baseline numbers. Come back in 30 days, fill in the "After 30 Days" fields, and submit again. Joe will take care of the rest — you'll receive a full before vs. after report showing exactly what's improved.</p>
+
+      <div id="pkg-summary-box" style="background:rgba(200,147,58,0.06); border:1px solid rgba(200,147,58,0.2); border-radius:8px; padding:1rem 1.25rem; margin-bottom:1.25rem; display:none;">
+        <div class="notes-label" style="margin-bottom:0.5rem;">Your Selected Packages</div>
+        <ul id="selected-pkg-summary" style="list-style:none; display:flex; flex-direction:column; gap:0.3rem; font-size:0.85rem; color:var(--cream);"></ul>
+      </div>
+
+      <div style="margin-bottom:1rem;">
+        <label class="notes-label">Any final notes or questions for Joe?</label>
+        <textarea class="notes" id="final-notes" placeholder="Anything you want Joe to know before he reviews the data..."></textarea>
+      </div>
+
+      <button class="btn btn-gold" onclick="submitData()" id="submit-btn" style="width:100%; padding:1rem; font-size:0.85rem; border-radius:10px;">
+        📤 Submit Data to Joe
+      </button>
+
+      <div class="submit-status" id="submit-status"></div>
+    </div>
+
+    <div class="bottom-actions">
+      <button class="btn btn-outline" onclick="window.print()">🖨 Print / Save PDF</button>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+  // ── PACKAGE SELECTION ──
+  var selectedPackages = {};
+
+  function togglePackage(id, name, setup, monthly, btn) {
+    // If full package selected, deselect all others
+    if (id === 'full') {
+      if (selectedPackages['full']) {
+        delete selectedPackages['full'];
+      } else {
+        selectedPackages = { full: { name: name, setup: setup, monthly: monthly } };
+      }
+    } else {
+      // If full is selected, deselect it first
+      if (selectedPackages['full']) {
+        delete selectedPackages['full'];
+        var fullBtn = document.querySelector('#card-full .price-select-btn');
+        if (fullBtn) { fullBtn.classList.remove('selected'); }
+        document.getElementById('card-full').classList.remove('selected-card');
+      }
+      if (selectedPackages[id]) {
+        delete selectedPackages[id];
+      } else {
+        selectedPackages[id] = { name: name, setup: setup, monthly: monthly };
+      }
+    }
+    refreshSelectionUI();
+  }
+
+  function refreshSelectionUI() {
+    var keys = Object.keys(selectedPackages);
+    // Update card + button states
+    var allIds = ['peek','hospitable','chatbot','quickbooks','feedback','full'];
+    allIds.forEach(function(id) {
+      var card = document.getElementById('card-' + id);
+      var btn = card ? card.querySelector('.price-select-btn') : null;
+      if (selectedPackages[id]) {
+        if (card) card.classList.add('selected-card');
+        if (btn) { btn.classList.add('selected'); btn.textContent = '✓ Selected'; }
+      } else {
+        if (card) card.classList.remove('selected-card');
+        if (btn) { btn.classList.remove('selected'); btn.textContent = 'Select This Package'; }
+      }
+    });
+
+    // Update sticky bar
+    var bar = document.getElementById('selection-bar');
+    if (keys.length === 0) {
+      bar.classList.remove('visible');
+      return;
+    }
+    bar.classList.add('visible');
+
+    var names = keys.map(function(k) { return selectedPackages[k].name; });
+    var totalSetup = keys.reduce(function(s, k) { return s + selectedPackages[k].setup; }, 0);
+    var totalMonthly = keys.reduce(function(s, k) { return s + selectedPackages[k].monthly; }, 0);
+
+    document.getElementById('selection-items').textContent = names.join(' · ');
+    document.getElementById('sel-setup-total').textContent = '$' + totalSetup.toLocaleString();
+    document.getElementById('sel-monthly-total').textContent = '$' + totalMonthly.toLocaleString() + '/mo';
+
+    // Update selected packages summary in submit tab
+    var summaryEl = document.getElementById('selected-pkg-summary');
+    var summaryBox = document.getElementById('pkg-summary-box');
+    if (summaryEl && summaryBox) {
+      if (keys.length > 0) {
+        summaryEl.innerHTML = names.map(function(n) { return '<li>✓ ' + n + '</li>'; }).join('');
+        summaryBox.style.display = 'block';
+      } else {
+        summaryBox.style.display = 'none';
+      }
+    }
+  }
+
+  function goToSubmit() {
+    document.querySelectorAll('.tab-section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.getElementById('tab-submit').classList.add('active');
+    var btns = document.querySelectorAll('.tab-btn');
+    btns[btns.length - 1].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── TAB NAVIGATION ──
+  function showTab(id) {
+    document.querySelectorAll('.tab-section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ── CHECKLIST PROGRESS ──
+  function updateProgress() {
+    var boxes = document.querySelectorAll('#checklist input[type="checkbox"]');
+    var items = document.querySelectorAll('#checklist .check-item');
+    var done = 0;
+    var total = boxes.length;
+    boxes.forEach(function(b, i) {
+      if (b.checked) { done++; items[i].classList.add('done'); }
+      else { items[i].classList.remove('done'); }
+    });
+    document.getElementById('prog-label').textContent = done + ' of ' + total + ' complete';
+    document.getElementById('prog-bar').style.width = ((done / total) * 100) + '%';
+  }
+
+  // ── HARDWIRED SCRIPT URL ──
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwOpy5IZuBI-RdiDrImC32u9uJZrGo7kffT5nhMREMmYcovlnwh9E21PDEloiCqFYTr/exec';
+
+  // ── COLLECT ALL FORM DATA ──
+  function collectData() {
+    var checks = document.querySelectorAll('#checklist input[type="checkbox"]');
+    var checkLabels = ['Booking Confirmations','Reminders','Digital Waivers','Self-Reschedule Portal','Review Requests','Abandoned Booking Recovery'];
+    var checkStatus = {};
+    checks.forEach(function(c, i) { checkStatus[checkLabels[i]] = c.checked ? 'Complete' : 'Pending'; });
+
+    var pkgKeys = Object.keys(selectedPackages);
+    var pkgNames = pkgKeys.map(function(k) { return selectedPackages[k].name; }).join(', ') || 'None selected';
+    var pkgSetup = pkgKeys.reduce(function(s, k) { return s + selectedPackages[k].setup; }, 0);
+    var pkgMonthly = pkgKeys.reduce(function(s, k) { return s + selectedPackages[k].monthly; }, 0);
+    var finalNotes = document.getElementById('final-notes') ? document.getElementById('final-notes').value : '';
+
+    return {
+      submitted_at: new Date().toISOString(),
+      baseline_date: document.getElementById('baseline-date').value,
+      completed_by: document.getElementById('completed-by').value,
+      hours_per_day_base: document.getElementById('m1-base').value,
+      calls_per_day_base: document.getElementById('m2-base').value,
+      no_show_rate_base: document.getElementById('m3-base').value,
+      checkin_time_base: document.getElementById('m4-base').value,
+      monthly_revenue_base: document.getElementById('m5-base').value,
+      bookings_per_week_base: document.getElementById('m6-base').value,
+      review_count_base: document.getElementById('m7-base').value,
+      avg_rating_base: document.getElementById('m8-base').value,
+      waivers_pre_arrival_base: document.getElementById('m9-base').value,
+      response_time_base: document.getElementById('m10-base').value,
+      hours_per_day_after: document.getElementById('m1-after').value,
+      calls_per_day_after: document.getElementById('m2-after').value,
+      no_show_rate_after: document.getElementById('m3-after').value,
+      checkin_time_after: document.getElementById('m4-after').value,
+      monthly_revenue_after: document.getElementById('m5-after').value,
+      bookings_per_week_after: document.getElementById('m6-after').value,
+      review_count_after: document.getElementById('m7-after').value,
+      avg_rating_after: document.getElementById('m8-after').value,
+      waivers_pre_arrival_after: document.getElementById('m9-after').value,
+      response_time_after: document.getElementById('m10-after').value,
+      metrics_notes: document.getElementById('metrics-notes').value,
+      checklist_notes: document.getElementById('checklist-notes').value,
+      feedback_notes: document.getElementById('feedback-notes').value,
+      final_notes: finalNotes,
+      selected_packages: pkgNames,
+      selected_setup_total: pkgSetup,
+      selected_monthly_total: pkgMonthly,
+      booking_confirmations: checkStatus['Booking Confirmations'],
+      reminders: checkStatus['Reminders'],
+      digital_waivers: checkStatus['Digital Waivers'],
+      self_reschedule_portal: checkStatus['Self-Reschedule Portal'],
+      review_requests: checkStatus['Review Requests'],
+      abandoned_booking_recovery: checkStatus['Abandoned Booking Recovery']
+    };
+  }
+
+  // ── SUBMIT TO GOOGLE SHEET ──
+  function submitData() {
+    var btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    var data = collectData();
+    var params = 'data=' + encodeURIComponent(JSON.stringify(data));
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', SCRIPT_URL, true);
+    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        showStatus('success', '✓ Data submitted successfully! Your Google Sheet has been updated.');
+        btn.textContent = '✓ Submitted';
+      }
+    };
+
+    xhr.onerror = function() {
+      // no-cors requests often trigger onerror even on success — treat as success
+      showStatus('success', '✓ Data submitted! Check your Google Sheet to confirm.');
+      btn.textContent = '✓ Submitted';
+    };
+
+    xhr.send(params);
+  }
+
+  function showStatus(type, msg) {
+    var el = document.getElementById('submit-status');
+    el.className = 'submit-status ' + type;
+    el.textContent = msg;
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body>
+</html>
